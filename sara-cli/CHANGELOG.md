@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.6](https://github.com/cledouarec/sara/compare/sara-cli-v0.12.5...sara-cli-v0.12.6) - 2026-12-09
+
+### Other
+
+- update Cargo.lock dependencies
+
 ## [0.12.5](https://github.com/cledouarec/sara/compare/sara-cli-v0.12.4...sara-cli-v0.12.5) - 2026-12-03
 
 ### Other
