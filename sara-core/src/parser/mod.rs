@@ -14,7 +14,8 @@ use std::path::Path;
 
 #[doc(inline)]
 pub use frontmatter::{
-    FrontmatterEdit, extract_body, frontmatter_entry, has_frontmatter, patch_frontmatter,
+    FrontmatterEdit, extract_body, extract_frontmatter, frontmatter_entry, has_frontmatter,
+    patch_frontmatter,
 };
 #[doc(inline)]
 pub use markdown::extract_name_from_content;
