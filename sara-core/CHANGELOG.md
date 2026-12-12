@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.7](https://github.com/cledouarec/sara/compare/sara-core-v0.12.6...sara-core-v0.12.7) - 2026-12-12
+
+### Added
+
+- *(parser)* re-export extract_frontmatter (by @yasunori0418)
+
+### Contributors
+
+* @yasunori0418
+
 ## [0.12.0](https://github.com/cledouarec/sara/compare/sara-core-v0.11.3...sara-core-v0.12.0) - 2026-11-02
 
 ### Added
