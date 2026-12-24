@@ -14,8 +14,8 @@ name = "sara"
 path = "src/main.rs"
 
 [dependencies]
-sara-core = { path = "../sara-core", version = "0.12.8" }
-sara-mcp = { path = "../sara-mcp", version = "0.12.8", optional = true }
+sara-core = { path = "../sara-core", version = "0.12.9" }
+sara-mcp = { path = "../sara-mcp", version = "0.12.9", optional = true }
 clap.workspace = true
 colored.workspace = true
 console.workspace = true
