@@ -24,10 +24,10 @@ use sara_core::service::{EditOptions, EditService, EditedValues, FieldInput, Ite
 use sara_core::config::{Config, OutputConfig};
 
 use super::EXIT_CANCELLED;
-use super::init::field_help;
 use super::interactive::{
     PromptError, prompt_description, prompt_field_edits, prompt_name, prompt_traceability,
 };
+use super::new::field_help;
 use crate::output::{Color, Style, colorize, print_error, print_success};
 
 /// Help heading of the static item property flags.

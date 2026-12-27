@@ -1,8 +1,8 @@
-# VHS tape file for SARA init command demo
-# Run with: vhs demo-init.tape
+# VHS tape file for SARA new command demo
+# Run with: vhs demo-new.tape
 
 # Output configuration
-Output ../generated/demo-init.gif
+Output ../generated/demo-new.gif
 
 # Include common settings
 Source common.tape
@@ -22,11 +22,11 @@ Type "cat customer-portal.md"
 Enter
 Sleep 2s
 
-Type "# Initialize metadata with sara init"
+Type "# Create a traceability item with sara new"
 Enter
 Sleep 500ms
 
-Type "sara init customer-portal.md"
+Type "sara new customer-portal.md"
 Enter
 Sleep 1s
 

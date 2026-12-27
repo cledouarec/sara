@@ -3,10 +3,10 @@
 mod check;
 mod diff;
 mod edit;
-mod init;
 mod interactive;
 #[cfg(feature = "mcp")]
 mod mcp;
+mod new;
 mod query;
 mod report;
 mod schema;
@@ -27,7 +27,7 @@ use sara_core::service::load_graph;
 use self::check::CheckArgs;
 use self::diff::DiffArgs;
 use self::edit::EditArgs;
-use self::init::InitArgs;
+use self::new::NewArgs;
 use self::query::QueryArgs;
 use self::report::ReportArgs;
 use self::schema::SchemaArgs;
@@ -110,21 +110,6 @@ pub enum Commands {
     ///   sara edit SREQ-001 --name "New Name"  # Non-interactive mode
     Edit(EditArgs),
 
-    /// Initialize metadata in a Markdown file
-    ///
-    /// When no subcommand is provided, enters interactive mode which guides you through
-    /// creating a new traceability item with prompts for type, name, ID, and
-    /// upstream references. Interactive mode requires a TTY terminal.
-    ///
-    /// Use a subcommand for non-interactive mode with type-specific options:
-    ///   sara init adr, solution, use-case, scenario, system-requirement, etc.
-    ///
-    /// Examples:
-    ///   sara init                                  # Interactive mode
-    ///   sara init adr doc.md --status proposed     # Create ADR
-    ///   sara init sysreq doc.md --specification "" # Create system requirement
-    Init(InitArgs),
-
     /// Serve the knowledge graph to AI agents over the Model Context Protocol
     ///
     /// Runs an MCP server on standard input and output: AI coding agents
@@ -135,6 +120,21 @@ pub enum Commands {
     ///   claude mcp add sara -- sara mcp
     #[cfg(feature = "mcp")]
     Mcp,
+
+    /// Create a traceability item in a Markdown file
+    ///
+    /// When no subcommand is provided, enters interactive mode which guides you through
+    /// creating a new traceability item with prompts for type, name, ID, and
+    /// upstream references. Interactive mode requires a TTY terminal.
+    ///
+    /// Use a subcommand for non-interactive mode with type-specific options:
+    ///   sara new adr, solution, use-case, scenario, system-requirement, etc.
+    ///
+    /// Examples:
+    ///   sara new                                  # Interactive mode
+    ///   sara new adr doc.md --status proposed     # Create ADR
+    ///   sara new sysreq doc.md --specification "" # Create system requirement
+    New(NewArgs),
 
     /// Query items and traceability chains
     Query(QueryArgs),
@@ -182,9 +182,9 @@ pub fn run(cli: &Cli, file_config: Option<&Config>) -> Result<ExitCode, Box<dyn 
         Commands::Check(args) => check::run(args, &config),
         Commands::Diff(args) => diff::run(args, &config),
         Commands::Edit(args) => edit::run(args, &config),
-        Commands::Init(args) => init::run(args, &config),
         #[cfg(feature = "mcp")]
         Commands::Mcp => mcp::run(&config),
+        Commands::New(args) => new::run(args, &config),
         Commands::Query(args) => query::run(args, &config),
         Commands::Report(args) => report::run(args, &config),
         Commands::Schema(args) => schema::run(args, &config),

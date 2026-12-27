@@ -1,9 +1,9 @@
-//! Init command implementation with schema-driven type subcommands.
+//! New command implementation with schema-driven type subcommands.
 //!
 //! One subcommand is generated per item type of the active schema: its name
 //! is the kebab-case type id, its visible alias the lowercase id prefix, and
 //! its flags are derived from the declared fields and relations. Types added
-//! by a custom schema therefore get their `sara init <type>` command without
+//! by a custom schema therefore get their `sara new <type>` command without
 //! recompiling.
 
 use std::error::Error;
@@ -22,17 +22,17 @@ use super::EXIT_CANCELLED;
 use super::interactive::{InteractiveSession, handle_interactive_result, run_interactive_session};
 use crate::output::{Color, Style, colorize, print_error, print_success, print_warning};
 
-/// Arguments for the init command.
+/// Arguments for the new command.
 #[derive(Args, Debug)]
 #[command(verbatim_doc_comment)]
-pub struct InitArgs {
+pub struct NewArgs {
     #[command(subcommand)]
-    pub command: Option<InitSubcommand>,
+    pub command: Option<NewSubcommand>,
 }
 
-/// Parsed `init <type>` subcommand, resolved against the active schema.
+/// Parsed `new <type>` subcommand, resolved against the active schema.
 #[derive(Debug)]
-pub struct InitSubcommand {
+pub struct NewSubcommand {
     /// Markdown file to initialize.
     file: PathBuf,
     /// Item identifier (auto-generated if not provided).
@@ -59,7 +59,7 @@ const SHORT_FLAGS: &[(&str, char)] = &[("status", 's'), ("justifies", 'j')];
 /// Initial letters whose display name takes the article "an" in help texts.
 const AN_ARTICLE_INITIALS: [char; 5] = ['A', 'E', 'I', 'O', 'U'];
 
-/// Returns the CLI name of a type's init subcommand (kebab-case type id).
+/// Returns the CLI name of a type's new subcommand (kebab-case type id).
 fn subcommand_name(item_type: ItemType) -> String {
     item_type.as_str().replace('_', "-")
 }
@@ -159,7 +159,7 @@ pub(super) fn field_help(field: &sara_core::schema::FieldDef) -> String {
     }
 }
 
-impl InitSubcommand {
+impl NewSubcommand {
     /// Resolves the parsed matches of one type subcommand.
     fn from_type_matches(name: &str, matches: &ArgMatches) -> Result<Self, clap::Error> {
         let item_type = ItemType::all()
@@ -206,7 +206,7 @@ impl InitSubcommand {
         })
     }
 
-    /// Converts the parsed subcommand into init service options.
+    /// Converts the parsed subcommand into item initialization options.
     fn to_init_options(&self) -> InitOptions {
         InitOptions::new(self.file.clone(), self.type_config.clone())
             .maybe_id(self.id.clone())
@@ -216,7 +216,7 @@ impl InitSubcommand {
     }
 }
 
-impl FromArgMatches for InitSubcommand {
+impl FromArgMatches for NewSubcommand {
     fn from_arg_matches(matches: &ArgMatches) -> Result<Self, clap::Error> {
         let (name, sub_matches) = matches.subcommand().ok_or_else(|| {
             clap::Error::raw(
@@ -233,7 +233,7 @@ impl FromArgMatches for InitSubcommand {
     }
 }
 
-impl clap::Subcommand for InitSubcommand {
+impl clap::Subcommand for NewSubcommand {
     fn augment_subcommands(command: Command) -> Command {
         ItemType::all()
             .into_iter()
@@ -270,12 +270,12 @@ const EXIT_DUPLICATE_ID: u8 = 4;
 // Command execution
 // =============================================================================
 
-/// Runs the init command.
-pub fn run(args: &InitArgs, config: &Config) -> Result<ExitCode, Box<dyn Error>> {
+/// Runs the new command.
+pub fn run(args: &NewArgs, config: &Config) -> Result<ExitCode, Box<dyn Error>> {
     match &args.command {
         None => run_interactive(config),
         Some(subcommand) => {
-            let graph = load_init_graph(config);
+            let graph = load_graph_for_ids(config);
             run_with_options(subcommand.to_init_options(), graph.as_ref(), config)
         }
     }
@@ -307,12 +307,12 @@ fn run_interactive(config: &Config) -> Result<ExitCode, Box<dyn Error>> {
     }
 }
 
-/// Loads the graph the initialization consults to keep identifiers unique.
+/// Loads the graph the item creation consults to keep identifiers unique.
 ///
 /// A graph that fails to load is not fatal: initialization goes on without it,
-/// but the identifier it produces may then collide with an existing item, so
+/// but the identifier it hands out may then collide with an existing item, so
 /// the failure is reported rather than swallowed.
-fn load_init_graph(config: &Config) -> Option<KnowledgeGraph> {
+fn load_graph_for_ids(config: &Config) -> Option<KnowledgeGraph> {
     match super::build_graph(config) {
         Ok(graph) => Some(graph),
         Err(error) => {
@@ -435,25 +435,25 @@ mod tests {
 
     use super::*;
 
-    // Implement CommandFactory for InitArgs to enable testing
-    impl CommandFactory for InitArgs {
+    // Implement CommandFactory for NewArgs to enable testing
+    impl CommandFactory for NewArgs {
         fn command() -> clap::Command {
-            <Self as clap::Args>::augment_args(clap::Command::new("init"))
+            <Self as clap::Args>::augment_args(clap::Command::new("new"))
         }
 
         fn command_for_update() -> clap::Command {
-            <Self as clap::Args>::augment_args_for_update(clap::Command::new("init"))
+            <Self as clap::Args>::augment_args_for_update(clap::Command::new("new"))
         }
     }
 
     #[test]
-    fn test_init_subcommands_exist() {
+    fn test_new_subcommands_exist() {
         // Verify all subcommands are properly configured
-        let cmd = InitArgs::command();
+        let cmd = NewArgs::command();
 
-        // Check that init has subcommands
+        // Check that new has subcommands
         let subcommands: Vec<&clap::Command> = cmd.get_subcommands().collect();
-        assert!(!subcommands.is_empty(), "Init should have subcommands");
+        assert!(!subcommands.is_empty(), "New should have subcommands");
 
         // Check specific subcommands exist
         let names: Vec<&str> = subcommands.iter().map(|s| s.get_name()).collect();
@@ -471,7 +471,7 @@ mod tests {
 
     #[test]
     fn test_aliases_exist() {
-        let cmd = InitArgs::command();
+        let cmd = NewArgs::command();
 
         for sub in cmd.get_subcommands() {
             let aliases: Vec<&str> = sub.get_visible_aliases().collect();
