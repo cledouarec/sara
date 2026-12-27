@@ -526,18 +526,18 @@ mod report_command {
     }
 }
 
-mod init_command {
+mod new_command {
     use std::fs;
 
     use tempfile::TempDir;
 
     use super::*;
 
-    /// Exit code the init command returns for an identifier already in use.
+    /// Exit code the new command returns for an identifier already in use.
     const EXIT_DUPLICATE_ID: i32 = 4;
 
     #[test]
-    fn test_init_new_file() {
+    fn test_new_new_file() {
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("TEST-001.md");
 
@@ -545,7 +545,7 @@ mod init_command {
         fs::write(&test_file, "# Test Document\n\nSome content here.").unwrap();
 
         sara()
-            .arg("init")
+            .arg("new")
             .arg("system-requirement")
             .arg(&test_file)
             .assert()
@@ -559,14 +559,14 @@ mod init_command {
     }
 
     #[test]
-    fn test_init_with_custom_id() {
+    fn test_new_with_custom_id() {
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("MY-REQ.md");
 
         fs::write(&test_file, "# My Requirement\n").unwrap();
 
         sara()
-            .arg("init")
+            .arg("new")
             .arg("swreq") // Using alias
             .arg(&test_file)
             .arg("--id")
@@ -578,10 +578,10 @@ mod init_command {
         assert!(content.contains("id: \"SWREQ-999\"") || content.contains("id: SWREQ-999"));
     }
 
-    /// Two successive inits in the same repository must not hand out the same
+    /// Two successive item creations in the same repository must not hand out the same
     /// identifier.
     #[test]
-    fn test_init_continues_the_sequence_of_existing_items() {
+    fn test_new_continues_the_sequence_of_existing_items() {
         let temp_dir = TempDir::new().unwrap();
         let docs = temp_dir.path().join("docs");
         fs::create_dir(&docs).unwrap();
@@ -590,7 +590,7 @@ mod init_command {
             sara()
                 .arg("-r")
                 .arg(&docs)
-                .arg("init")
+                .arg("new")
                 .arg("use-case")
                 .arg(docs.join(format!("{name}.md")))
                 .arg("--name")
@@ -609,7 +609,7 @@ mod init_command {
     }
 
     #[test]
-    fn test_init_rejects_an_id_already_used() {
+    fn test_new_rejects_an_id_already_used() {
         let temp_dir = TempDir::new().unwrap();
         let docs = temp_dir.path().join("docs");
         fs::create_dir(&docs).unwrap();
@@ -617,7 +617,7 @@ mod init_command {
         sara()
             .arg("-r")
             .arg(&docs)
-            .arg("init")
+            .arg("new")
             .arg("use-case")
             .arg(docs.join("first.md"))
             .arg("--name")
@@ -628,7 +628,7 @@ mod init_command {
         sara()
             .arg("-r")
             .arg(&docs)
-            .arg("init")
+            .arg("new")
             .arg("use-case")
             .arg(docs.join("second.md"))
             .arg("--id")
@@ -644,18 +644,18 @@ mod init_command {
     }
 
     #[test]
-    fn test_init_requires_type() {
+    fn test_new_requires_type() {
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("NO-TYPE.md");
 
         fs::write(&test_file, "# No Type\n").unwrap();
 
         // Without a subcommand, interactive mode fails without TTY
-        sara().arg("init").assert().failure();
+        sara().arg("new").assert().failure();
     }
 
     #[test]
-    fn test_init_existing_frontmatter_without_force() {
+    fn test_new_existing_frontmatter_without_force() {
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("EXISTING.md");
 
@@ -668,7 +668,7 @@ mod init_command {
 
         // Should fail without --force
         sara()
-            .arg("init")
+            .arg("new")
             .arg("use-case")
             .arg(&test_file)
             .assert()
@@ -676,7 +676,7 @@ mod init_command {
     }
 
     #[test]
-    fn test_init_existing_frontmatter_with_force() {
+    fn test_new_existing_frontmatter_with_force() {
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("OVERWRITE.md");
 
@@ -688,7 +688,7 @@ mod init_command {
         .unwrap();
 
         sara()
-            .arg("init")
+            .arg("new")
             .arg("uc") // Using alias
             .arg(&test_file)
             .arg("--force")
@@ -700,7 +700,7 @@ mod init_command {
     }
 
     #[test]
-    fn test_init_invalid_type() {
+    fn test_new_invalid_type() {
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("BAD-TYPE.md");
 
@@ -708,7 +708,7 @@ mod init_command {
 
         // Invalid subcommand should fail
         sara()
-            .arg("init")
+            .arg("new")
             .arg("invalid_type")
             .arg(&test_file)
             .assert()
@@ -1215,20 +1215,20 @@ mod interactive_mode {
     use super::*;
 
     #[test]
-    fn test_init_without_subcommand_fails_in_non_tty() {
+    fn test_new_without_subcommand_fails_in_non_tty() {
         // When no subcommand is provided, enters interactive mode which fails without TTY
         sara()
-            .arg("init")
+            .arg("new")
             .assert()
             .failure()
             .stdout(predicate::str::contains("terminal").or(predicate::str::contains("TTY")));
     }
 
     #[test]
-    fn test_init_help_shows_subcommands() {
+    fn test_new_help_shows_subcommands() {
         // The help text should show available subcommands
         sara()
-            .arg("init")
+            .arg("new")
             .arg("--help")
             .assert()
             .success()
@@ -1239,14 +1239,14 @@ mod interactive_mode {
     }
 
     #[test]
-    fn test_init_with_subcommand_bypasses_interactive() {
+    fn test_new_with_subcommand_bypasses_interactive() {
         // When subcommand is provided, should work without TTY
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("NONINTERACTIVE.md");
         fs::write(&test_file, "# Non-Interactive Test\n").unwrap();
 
         sara()
-            .arg("init")
+            .arg("new")
             .arg("solution")
             .arg(&test_file)
             .assert()
@@ -1257,20 +1257,20 @@ mod interactive_mode {
     }
 
     #[test]
-    fn test_init_without_subcommand_in_non_interactive_fails() {
+    fn test_new_without_subcommand_in_non_interactive_fails() {
         // When no subcommand, enters interactive mode which fails without TTY
-        sara().arg("init").assert().failure();
+        sara().arg("new").assert().failure();
     }
 
     #[test]
-    fn test_init_prefilled_args_with_subcommand() {
+    fn test_new_prefilled_args_with_subcommand() {
         // Prefilled arguments should work with subcommand (non-interactive)
         let temp_dir = TempDir::new().unwrap();
         let test_file = temp_dir.path().join("PREFILLED.md");
         fs::write(&test_file, "# Prefilled Test\n").unwrap();
 
         sara()
-            .arg("init")
+            .arg("new")
             .arg("use-case")
             .arg(&test_file)
             .arg("--id")
@@ -1672,7 +1672,7 @@ mod custom_schema {
 "#;
 
     #[test]
-    fn test_init_renders_a_year_id_format() {
+    fn test_new_renders_a_year_id_format() {
         let temp_dir = TempDir::new().unwrap();
         let config_path = write_schema_with_type(&temp_dir, YEAR_FORMAT_TYPE_YAML);
         let file = temp_dir.path().join("STKREQ.md");
@@ -1680,7 +1680,7 @@ mod custom_schema {
         sara()
             .arg("--config")
             .arg(&config_path)
-            .arg("init")
+            .arg("new")
             .arg("stakeholder-requirement")
             .arg(&file)
             .arg("--name")
@@ -1773,7 +1773,7 @@ refines: SOL-001
 "#;
 
     #[test]
-    fn test_init_renders_a_uuid_id_format() {
+    fn test_new_renders_a_uuid_id_format() {
         let temp_dir = TempDir::new().unwrap();
         let config_path = write_schema_with_type(&temp_dir, UUID_FORMAT_TYPE_YAML);
         let file = temp_dir.path().join("STKREQ.md");
@@ -1781,7 +1781,7 @@ refines: SOL-001
         sara()
             .arg("--config")
             .arg(&config_path)
-            .arg("init")
+            .arg("new")
             .arg("stakeholder-requirement")
             .arg(&file)
             .arg("--name")
@@ -1847,7 +1847,7 @@ refines: SOL-001
     }
 
     #[test]
-    fn test_init_subcommand_for_custom_type() {
+    fn test_new_subcommand_for_custom_type() {
         let temp_dir = TempDir::new().unwrap();
         let config_path = write_extended_schema(&temp_dir);
         let test_file = temp_dir.path().join("STKREQ-001.md");
@@ -1855,7 +1855,7 @@ refines: SOL-001
         sara()
             .arg("--config")
             .arg(&config_path)
-            .arg("init")
+            .arg("new")
             .arg("stakeholder-requirement")
             .arg(&test_file)
             .arg("--id")
@@ -1875,7 +1875,7 @@ refines: SOL-001
     }
 
     #[test]
-    fn test_init_prefix_alias_for_custom_type() {
+    fn test_new_prefix_alias_for_custom_type() {
         let temp_dir = TempDir::new().unwrap();
         let config_path = write_extended_schema(&temp_dir);
         let test_file = temp_dir.path().join("STKREQ-002.md");
@@ -1883,7 +1883,7 @@ refines: SOL-001
         sara()
             .arg("--config")
             .arg(&config_path)
-            .arg("init")
+            .arg("new")
             .arg("stkreq")
             .arg(&test_file)
             .assert()
@@ -2020,7 +2020,7 @@ relations: []
         sara()
             .arg("--config")
             .arg(&config_path)
-            .arg("init")
+            .arg("new")
             .arg("note")
             .arg(&note_file)
             .assert()
@@ -2030,7 +2030,7 @@ relations: []
         sara()
             .arg("--config")
             .arg(&config_path)
-            .arg("init")
+            .arg("new")
             .arg("solution")
             .arg(temp_dir.path().join("SOL-001.md"))
             .assert()

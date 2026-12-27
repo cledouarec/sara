@@ -1,4 +1,4 @@
-//! Interactive mode for the init command.
+//! Interactive mode for the new command.
 //!
 //! Provides terminal prompts for creating requirement documents when
 //! the --type argument is not provided (FR-040 through FR-052).
@@ -17,7 +17,7 @@ use thiserror::Error;
 
 use crate::output::{OutputConfig, print_error, print_warning};
 
-/// Configuration for an interactive init session.
+/// Configuration for an interactive new session.
 pub struct InteractiveSession<'a> {
     /// Pre-parsed knowledge graph for traceability lookups.
     pub graph: Option<KnowledgeGraph>,

@@ -150,7 +150,7 @@ sara --version
 ## Quick Start
 
 <p align="center">
-  <img src="assets/generated/demo-init.gif" alt="SARA Demo" width="800">
+  <img src="assets/generated/demo-new.gif" alt="SARA Demo" width="800">
 </p>
 
 ## Commands
@@ -160,8 +160,8 @@ sara --version
 | `sara check` | Parse documents and validate graph integrity |
 | `sara diff <REF1> <REF2>` | Compare graphs between Git references |
 | `sara edit <ID>` | Edit existing document metadata by item ID |
-| `sara init <FILE>` | Initialize metadata in a Markdown file |
 | `sara mcp` | Serve the knowledge graph to AI agents over the Model Context Protocol |
+| `sara new <FILE>` | Create a traceability item in a Markdown file |
 | `sara query <ID>` | Query items and traceability chains |
 | `sara report coverage` | Generate coverage report |
 | `sara report matrix` | Generate traceability matrix |
@@ -689,7 +689,7 @@ item_types:
 |-----|----------|-------------|
 | `id` | yes | Snake_case identifier, used as the `type:` value in frontmatter |
 | `display_name` | yes | Human-readable label used in reports and help texts |
-| `prefix` | yes | Identifier prefix (e.g. `STKREQ-001`); its lowercase form becomes the `sara init` alias |
+| `prefix` | yes | Identifier prefix (e.g. `STKREQ-001`); its lowercase form becomes the `sara new` alias |
 | `id_format` | yes | Identifier template driving generation, suggestion and `sara check` (see below) |
 | `parent_types` | no | Types a parent must have; empty for hierarchy roots |
 | `fields` | no | Typed frontmatter fields (see below) |
@@ -697,7 +697,7 @@ item_types:
 
 #### Identifier Formats
 
-`id_format` uses Sara's own placeholder syntax, not [Tera](https://keats.github.io/tera/docs/): literal text plus `{placeholder}` segments (`{{` and `}}` escape literal braces). The same template generates new identifiers (`sara init`), recognizes existing ones when suggesting the next sequence number, and backs a `sara check` warning when an item's id does not match its type's format.
+`id_format` uses Sara's own placeholder syntax, not [Tera](https://keats.github.io/tera/docs/): literal text plus `{placeholder}` segments (`{{` and `}}` escape literal braces). The same template generates new identifiers (`sara new`), recognizes existing ones when suggesting the next sequence number, and backs a `sara check` warning when an item's id does not match its type's format.
 
 | Placeholder | Renders | Notes |
 |-------------|---------|-------|
@@ -710,20 +710,20 @@ item_types:
 
 A format must contain at least one uniqueness source (`{seq}`, `{uuid4}` or `{uuid7}`), and `{seq}` must be followed by the end of the format or a literal that does not start with a digit — violations are rejected when the schema loads.
 
-The sequence counter is scoped to the rendered pattern: when `sara init` suggests the next id under `id_format: "{prefix}-{year}-{seq:02}"`, the first stakeholder requirement of 2027 is suggested as `STKREQ-2027-01` even if `STKREQ-2026-14` exists. Both the interactive and the non-interactive form scan the configured repositories to continue the sequence, so two consecutive `sara init` inside them never hand out the same id; pass `--id` to choose one explicitly. An id already carried by another item is refused rather than duplicated, whether it comes from the suggestion or from `--id`. With `id_format: "{prefix}-{uuid4}"`, `sara init` mints ids like `STKREQ-8f14e45f-ceea-467f-a8d9-91f6a2c9be03` with no sequence scan at all.
+The sequence counter is scoped to the rendered pattern: when `sara new` suggests the next id under `id_format: "{prefix}-{year}-{seq:02}"`, the first stakeholder requirement of 2027 is suggested as `STKREQ-2027-01` even if `STKREQ-2026-14` exists. Both the interactive and the non-interactive form scan the configured repositories to continue the sequence, so two consecutive `sara new` inside them never hand out the same id; pass `--id` to choose one explicitly. An id already carried by another item is refused rather than duplicated, whether it comes from the suggestion or from `--id`. With `id_format: "{prefix}-{uuid4}"`, `sara new` mints ids like `STKREQ-8f14e45f-ceea-467f-a8d9-91f6a2c9be03` with no sequence scan at all.
 
-Each field declares `name`, `display_name`, a `field_type`, an optional `required` flag and an optional `placeholder` used when `sara init` runs without input for a required field.
+Each field declares `name`, `display_name`, a `field_type`, an optional `required` flag and an optional `placeholder` used when `sara new` runs without input for a required field.
 
 A custom type behaves exactly like a built-in one across the whole pipeline:
 
 ```bash
 # A generated subcommand with flags derived from the declared fields...
-sara init stakeholder-requirement docs/STKREQ-001.md \
+sara new stakeholder-requirement docs/STKREQ-001.md \
   --name "Operator overview" \
   --rationale "Operators need a single pane of glass."
 
 # ...including the prefix alias, validation, queries and reports
-sara init stkreq docs/STKREQ-002.md
+sara new stkreq docs/STKREQ-002.md
 sara query STKREQ-001 --upstream
 sara query SOL-001 --type stakeholder_requirement --downstream
 ```
@@ -808,7 +808,7 @@ Peer relations (like the built-in `depends_on` and `supersedes`) are optional li
 
 ### Custom Document Templates
 
-`sara init` renders new documents with a built-in body per type, and a generic body listing the declared fields for types that have none. You can override the body of any type with a [Tera](https://keats.github.io/tera/) template named after the type id, discovered through the `[templates]` configuration:
+`sara new` renders new documents with a built-in body per type, and a generic body listing the declared fields for types that have none. You can override the body of any type with a [Tera](https://keats.github.io/tera/) template named after the type id, discovered through the `[templates]` configuration:
 
 ```toml
 [templates]

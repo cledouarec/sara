@@ -124,7 +124,7 @@ impl Cli {
 
 /// Returns the configuration path without parsing the full command line.
 ///
-/// The `init` subcommands are built from the active schema, so the schema
+/// The `new` subcommands are built from the active schema, so the schema
 /// must be installed before clap sees the arguments. This lightweight scan
 /// mirrors [`Cli::config_path`]: `SARA_CONFIG`, then `-c`/`--config`, then
 /// the default `sara.toml`.
@@ -161,7 +161,7 @@ fn main() -> ExitCode {
     logging::init();
 
     // Load the config and install the active schema before parsing the
-    // command line: the init subcommands are derived from the schema.
+    // command line: the new subcommands are derived from the schema.
     // Failures are non-fatal; the built-in defaults apply.
     let config_path = early_config_path();
     let file_config = if config_path.exists() {

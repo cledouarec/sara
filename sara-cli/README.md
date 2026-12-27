@@ -12,7 +12,7 @@ cargo install sara-cli
 
 ## Quick Start
 
-![quick start demo init](../assets/generated/demo-init.gif)
+![quick start demo new](../assets/generated/demo-new.gif)
 
 ## Commands
 
@@ -21,8 +21,8 @@ cargo install sara-cli
 | `sara check` | Parse documents and validate graph integrity |
 | `sara diff <REF1> <REF2>` | Compare graphs between Git references |
 | `sara edit <ID>` | Edit existing document metadata by item ID |
-| `sara init <FILE>` | Initialize metadata in a Markdown file |
 | `sara mcp` | Serve the knowledge graph to AI agents over the Model Context Protocol |
+| `sara new <FILE>` | Create a traceability item in a Markdown file |
 | `sara query <ID>` | Query items and traceability chains |
 | `sara report coverage` | Generate coverage report |
 | `sara report matrix` | Generate traceability matrix |
