@@ -26,7 +26,7 @@ Type "# Create a traceability item with sara new"
 Enter
 Sleep 500ms
 
-Type "sara new customer-portal.md"
+Type "sara new"
 Enter
 Sleep 1s
 
@@ -34,7 +34,7 @@ Sleep 1s
 Enter
 Sleep 500ms
 
-# Enter item name (use extracted title as default)
+# Enter item name
 Type "Customer Portal"
 Enter
 Sleep 500ms
@@ -45,6 +45,11 @@ Sleep 500ms
 
 # Enter description
 Type "Web-based customer self-service portal"
+Enter
+Sleep 500ms
+
+# Enter the file holding the item: the existing markdown file
+Type "customer-portal.md"
 Enter
 Sleep 500ms
 
