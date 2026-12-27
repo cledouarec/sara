@@ -160,6 +160,7 @@ sara --version
 | `sara check` | Parse documents and validate graph integrity |
 | `sara diff <REF1> <REF2>` | Compare graphs between Git references |
 | `sara edit <ID>` | Edit existing document metadata by item ID |
+| `sara init` | Create a starter configuration file (`sara.toml`) |
 | `sara mcp` | Serve the knowledge graph to AI agents over the Model Context Protocol |
 | `sara new <FILE>` | Create a traceability item in a Markdown file |
 | `sara query <ID>` | Query items and traceability chains |
@@ -184,7 +185,9 @@ sara report matrix --format csv -o matrix.csv
 
 ## Configuration
 
-Sara uses a TOML configuration file (`sara.toml` by default):
+Sara uses a TOML configuration file (`sara.toml` by default). `sara init` creates one with every setting at its default value; `--force` replaces an existing file.
+
+A complete example:
 
 ```toml
 # Optional: YAML file defining a custom domain model

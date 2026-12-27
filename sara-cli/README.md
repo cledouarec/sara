@@ -21,6 +21,7 @@ cargo install sara-cli
 | `sara check` | Parse documents and validate graph integrity |
 | `sara diff <REF1> <REF2>` | Compare graphs between Git references |
 | `sara edit <ID>` | Edit existing document metadata by item ID |
+| `sara init` | Create a starter configuration file (`sara.toml`) |
 | `sara mcp` | Serve the knowledge graph to AI agents over the Model Context Protocol |
 | `sara new <FILE>` | Create a traceability item in a Markdown file |
 | `sara query <ID>` | Query items and traceability chains |

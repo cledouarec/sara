@@ -3,6 +3,7 @@
 mod check;
 mod diff;
 mod edit;
+mod init;
 mod interactive;
 #[cfg(feature = "mcp")]
 mod mcp;
@@ -27,6 +28,7 @@ use sara_core::service::load_graph;
 use self::check::CheckArgs;
 use self::diff::DiffArgs;
 use self::edit::EditArgs;
+use self::init::InitArgs;
 use self::new::NewArgs;
 use self::query::QueryArgs;
 use self::report::ReportArgs;
@@ -110,6 +112,17 @@ pub enum Commands {
     ///   sara edit SREQ-001 --name "New Name"  # Non-interactive mode
     Edit(EditArgs),
 
+    /// Create a starter configuration file
+    ///
+    /// Writes the configuration file (`sara.toml`, or the path given with
+    /// `-c`/`--config` or `SARA_CONFIG`) with every setting at its default
+    /// value. An existing file is kept unless `--force` is given.
+    ///
+    /// Examples:
+    ///   sara init                      # Create sara.toml
+    ///   sara init -c docs/sara.toml    # Create it elsewhere
+    Init(InitArgs),
+
     /// Serve the knowledge graph to AI agents over the Model Context Protocol
     ///
     /// Runs an MCP server on standard input and output: AI coding agents
@@ -182,6 +195,7 @@ pub fn run(cli: &Cli, file_config: Option<&Config>) -> Result<ExitCode, Box<dyn 
         Commands::Check(args) => check::run(args, &config),
         Commands::Diff(args) => diff::run(args, &config),
         Commands::Edit(args) => edit::run(args, &config),
+        Commands::Init(args) => init::run(args, &cli.config_path(), &config.output),
         #[cfg(feature = "mcp")]
         Commands::Mcp => mcp::run(&config),
         Commands::New(args) => new::run(args, &config),
