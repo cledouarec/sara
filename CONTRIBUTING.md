@@ -23,10 +23,19 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 - Rust 1.85+ (2024 edition)
 
-Alternatively, [Nix](https://nixos.org/) with flakes enabled provides the whole
-toolchain, so nothing else needs to be installed.
+Alternatively, [mise](https://mise.jdx.dev/) or [Nix](https://nixos.org/)
+with flakes enabled provides the whole toolchain, so nothing else needs to be
+installed.
 
 ### Building
+
+If you use mise, install the tools pinned in `mise.toml` once. It provides
+`rustc`, `cargo`, `rustfmt`, `clippy` and `rust-analyzer`, plus the tools
+recording the demos (`vhs`, `ttyd`, `ffmpeg`):
+
+```bash
+mise install
+```
 
 If you use Nix, enter the development shell first. It provides `rustc`,
 `cargo`, `rustfmt`, `clippy` and `rust-analyzer`:
@@ -35,7 +44,7 @@ If you use Nix, enter the development shell first. It provides `rustc`,
 nix develop
 ```
 
-The commands below are the same with or without Nix:
+The commands below are the same with mise, Nix or a manual install:
 
 ```bash
 # Debug build
@@ -49,6 +58,18 @@ cargo test
 
 # Run clippy
 cargo clippy
+```
+
+### Recording the demos
+
+The GIFs in `assets/generated/` are recorded with [VHS](https://github.com/charmbracelet/vhs)
+from the tapes in `assets/vhs/`. The tapes run the `sara` binary found in
+`PATH`, so build it first:
+
+```bash
+cargo build
+cd assets/vhs
+PATH="$PWD/../../target/debug:$PATH" vhs demo.tape
 ```
 
 ### Project Structure
