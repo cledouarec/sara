@@ -21,7 +21,7 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ### Prerequisites
 
-- Rust 1.85+ (2024 edition)
+- Rust 1.95+ (2024 edition)
 
 Alternatively, [mise](https://mise.jdx.dev/) or [Nix](https://nixos.org/)
 with flakes enabled provides the whole toolchain, so nothing else needs to be
