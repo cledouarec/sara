@@ -526,6 +526,129 @@ mod report_command {
     }
 }
 
+mod init_command {
+    use std::fs;
+
+    use tempfile::TempDir;
+
+    use super::*;
+
+    /// Exit code the init command returns for an existing configuration file.
+    const EXIT_CONFIG_EXISTS: i32 = 2;
+
+    /// Returns the sara command run from `dir`, isolated from `SARA_CONFIG`.
+    fn sara_in(dir: &std::path::Path) -> Command {
+        let mut cmd = sara();
+        cmd.current_dir(dir).env_remove("SARA_CONFIG");
+        cmd
+    }
+
+    #[test]
+    fn test_init_creates_a_usable_default_config() {
+        let temp_dir = TempDir::new().unwrap();
+
+        sara_in(temp_dir.path())
+            .arg("init")
+            .assert()
+            .success()
+            .stdout(predicate::str::contains("sara.toml"));
+
+        let content = fs::read_to_string(temp_dir.path().join("sara.toml")).unwrap();
+        assert!(content.contains("[repositories]"));
+
+        // The generated file is accepted by the other commands.
+        sara_in(temp_dir.path())
+            .arg("check")
+            .assert()
+            .success()
+            .stderr(predicate::str::contains("Failed to load config").not());
+    }
+
+    #[test]
+    fn test_init_writes_to_the_config_path() {
+        let temp_dir = TempDir::new().unwrap();
+        let config_path = temp_dir.path().join("custom.toml");
+
+        sara_in(temp_dir.path())
+            .arg("--config")
+            .arg(&config_path)
+            .arg("init")
+            .assert()
+            .success();
+
+        assert!(config_path.exists());
+        assert!(!temp_dir.path().join("sara.toml").exists());
+    }
+
+    #[test]
+    fn test_init_honors_sara_config() {
+        let temp_dir = TempDir::new().unwrap();
+        let config_path = temp_dir.path().join("from-env.toml");
+
+        sara_in(temp_dir.path())
+            .env("SARA_CONFIG", &config_path)
+            .arg("init")
+            .assert()
+            .success();
+
+        assert!(config_path.exists());
+        assert!(!temp_dir.path().join("sara.toml").exists());
+    }
+
+    #[test]
+    fn test_init_keeps_an_existing_config() {
+        let temp_dir = TempDir::new().unwrap();
+        let config_path = temp_dir.path().join("sara.toml");
+        fs::write(&config_path, "[output]\ncolors = false\n").unwrap();
+
+        sara_in(temp_dir.path())
+            .arg("init")
+            .assert()
+            .failure()
+            .code(EXIT_CONFIG_EXISTS)
+            .stdout(predicate::str::contains("--force"));
+
+        assert_eq!(
+            fs::read_to_string(&config_path).unwrap(),
+            "[output]\ncolors = false\n"
+        );
+    }
+
+    #[test]
+    fn test_init_force_replaces_an_existing_config() {
+        let temp_dir = TempDir::new().unwrap();
+        let config_path = temp_dir.path().join("sara.toml");
+        fs::write(&config_path, "[output]\ncolors = false\n").unwrap();
+
+        sara_in(temp_dir.path())
+            .arg("init")
+            .arg("--force")
+            .assert()
+            .success();
+
+        let content = fs::read_to_string(&config_path).unwrap();
+        assert!(content.contains("[repositories]"));
+        assert!(content.contains("colors = true"));
+    }
+
+    #[test]
+    fn test_init_reports_an_unwritable_path() {
+        let temp_dir = TempDir::new().unwrap();
+        let config_path = temp_dir.path().join("missing-dir").join("sara.toml");
+
+        sara_in(temp_dir.path())
+            .arg("--config")
+            .arg(&config_path)
+            .arg("init")
+            .assert()
+            .failure()
+            .code(1)
+            .stdout(predicate::str::contains("Failed to write"));
+
+        assert!(!config_path.exists());
+    }
+}
+
 mod new_command {
     use std::fs;
 
