@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0](https://github.com/cledouarec/sara/compare/sara-cli-v0.12.9...sara-cli-v0.13.0) - 2026-12-28
+
+### Added
+
+- *(cli)* add sara init to create a starter configuration (by @cledouarec)
+- *(cli)* [**breaking**] rename sara init to sara new (by @cledouarec)
+
+### Contributors
+
+* @cledouarec
+
 ## [0.12.9](https://github.com/cledouarec/sara/compare/sara-cli-v0.12.8...sara-cli-v0.12.9) - 2026-12-24
 
 ### Other
