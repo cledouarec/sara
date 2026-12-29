@@ -133,6 +133,36 @@ To use SARA from another flake, add it as an input:
 The package is exposed as `packages.<system>.default` for `x86_64-linux`,
 `aarch64-linux` and `aarch64-darwin`.
 
+SARA is also packaged in [nixpkgs](https://github.com/NixOS/nixpkgs) as `sara`,
+currently in the unstable channels only. It may lag behind the latest release;
+use the flake above to get the newest version.
+
+Run it, or install it into your profile, from nixpkgs:
+
+```bash
+nix run github:NixOS/nixpkgs/nixos-unstable#sara -- --version
+nix profile install github:NixOS/nixpkgs/nixos-unstable#sara
+```
+
+If your configuration already follows an unstable channel, add the package to
+NixOS or nix-darwin:
+
+```nix
+{ pkgs, ... }:
+{
+  environment.systemPackages = [ pkgs.sara ];
+}
+```
+
+Or to Home Manager:
+
+```nix
+{ pkgs, ... }:
+{
+  home.packages = [ pkgs.sara ];
+}
+```
+
 ### From Source
 
 ```bash
